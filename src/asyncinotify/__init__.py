@@ -536,7 +536,10 @@ class Inotify:
         manager.
         '''
         self.sync_timeout = None
-        if self._fd is not None:
+
+        # On platforms where `_ffi` is unavailable, this class is destroyed before most
+        # instance attributes are set
+        if getattr(self, "_fd", None) is not None:
             self._selector.close()
             os.close(self._fd)
             self._fd = None
